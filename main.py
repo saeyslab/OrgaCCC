@@ -89,12 +89,12 @@ flags.DEFINE_boolean(
                                            Task 1)",
 )
 flags.DEFINE_boolean("verbose", True, "Whether to print comments details.")
-flags.DEFINE_string("data_dir", "", "")
+flags.DEFINE_string("data_path", "", "")
 flags.DEFINE_string("save_dir", "", "")
 flags.DEFINE_string("lr_db_path", "", "")
 
 # Load graph dataset
-adata = sc.read_h5ad(f"{FLAGS.data_dir}/data.h5ad")
+adata = sc.read_h5ad(FLAGS.data_path)
 adata.var_names_make_unique
 
 if sp.issparse(adata.X):
@@ -326,6 +326,7 @@ np.savetxt(
     f"{FLAGS.save_dir}/ccc_network.csv", adj_reconstructed, delimiter=",", fmt="%d"
 )
 
+
 ################################ Cell type communication results X ################################
 adata.obsp["orgaccc-cellchat-total-total"] = pd.DataFrame(adj_rec)
 cluster_communication(
@@ -342,6 +343,7 @@ categories = adata.obs["celltype"].cat.categories.tolist()
 pd.DataFrame(X, index=categories, columns=categories).to_csv(
     f"{FLAGS.save_dir}/celltype_ccc_network.csv"
 )
+
 ################################ Clustering analysis ################################
 k = 6
 adata, embeddings = spectral_clustering_analysis(adata, adj_reconstructed, k)
